@@ -1,0 +1,366 @@
+---
+title: "Code Explained"
+output: html_document
+date: "2026-04-03"
+---
+
+```{r}
+
+#     In this chunk of code, I start by loading all the packages that will       be needed for my code. Next, I download all the shot data from the        2020-2026 nba seasons. Next, I filtered the data to only include          games played by the Charlotte Hornets. Next, I changed the season         column into numeric form, and filtered out seasons 2020-2025 to get       the data for my 2020-2025 graph.
+library(ggplot2)
+library(tidyr)
+library(patchwork)
+library(tidyverse)
+library(hoopR)
+nba_pbp<-hoopR::load_nba_pbp(seasons=2020:2026)
+hornets_pbp <- nba_pbp %>%
+     filter(home_team_mascot == "Hornets" | away_team_mascot == "Hornets")
+hornets_2020_25<-hornets_pbp%>%
+  mutate(season=as.numeric(season))%>%
+ filter(season>=2020,season<=2025)
+
+#    In this line of code, I'm filtering out just the shots made, and shifting the data over so it matches the scale of my court.   
+
+hornets_shots_20_25_Make <- hornets_2020_25 %>%
+  filter(coordinate_x_raw > -50, coordinate_y_raw > -1)%>%
+  filter(scoring_play==TRUE)
+
+# This line of code creates an empty court with fixed dimensions, sets the court width and height, and removes the grid lines and axes. 
+court <- ggplot() +
+  coord_fixed(xlim = c(0, 50), ylim = c(0, 47)) +   
+  height
+  theme_void() +                                   
+  labs(title = "NBA Half Court Dimensions") +       
+  theme(
+    plot.title = element_text(hjust = 0.5, size = 18, face = "bold")
+  )
+  
+# This line of code draws the outer boundry lines using x and y coordinates, and gives the theme and colors to the court.
+
+court <- ggplot() +
+  coord_fixed(xlim = c(0, 50), ylim = c(0, 47)) +
+  
+  # Outer Boundary Lines
+geom_segment(aes(x = 0, y = 0, xend = 0, yend = 47), colour = "#00788C", linewidth = 1.2) + # Left line
+geom_segment(aes(x = 0, y = 47, xend = 50, yend = 47), colour = "#00788C", linewidth = 1.2) + # Top line
+geom_segment(aes(x = 50, y = 47, xend = 50, yend = 0), colour = "#00788C", linewidth = 1.2) + # Right line
+geom_segment(aes(x = 50, y = 0, xend = 0, yend = 0), colour = "#00788C", linewidth = 1.2) + # Bottom line
+
+theme_void() +
+theme(
+plot.title = element_text(hjust = 0.5, size = 16, face = "bold", colour = "#1D1160"),
+plot.background = element_rect(fill = "#F5DEB3", colour = NA)
+)
+
+#   Next, I draw the key, also known as the paint area, which sits directly under the basket. This is the rectangular zone where players position themselves for rebounds and free throws
+
+court <- ggplot() +
+  coord_fixed(xlim = c(0, 50), ylim = c(0, 47)) +
+  
+
+  # Outer Boundary
+geom_segment(aes(x = 0, y = 0, xend = 0, yend = 47), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 0, y = 47, xend = 50, yend = 47), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 50, y = 47, xend = 50, yend = 0), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 50, y = 0, xend = 0, yend = 0), colour = "#00788C", linewidth = 1.2) +
+
+  # Key (Paint Area)
+
+geom_segment(aes(x = 17, y = 0.175, xend = 17, yend = 19), colour = "#1D1160", linewidth = 1.1) + # Left edge
+geom_segment(aes(x = 33, y = 0.175, xend = 33, yend = 19), colour = "#1D1160", linewidth = 1.1) + # Right edge
+geom_segment(aes(x = 17, y = 19, xend = 33, yend = 19), colour = "#1D1160", linewidth = 1.1) + # Top of key
+
+theme_void() +
+theme(
+plot.title = element_text(hjust = 0.5, size = 16, face = "bold", colour = "#1D1160"),
+plot.background = element_rect(fill = "#F5DEB3", colour = NA)
+)
+
+#   The next set of code is used to create the free throw line and free throw circle. the line and arc are drawn using geom_segment() and geom_curv().
+court <- ggplot() +
+  coord_fixed(xlim = c(0, 50), ylim = c(0, 47)) +
+  
+  # Outer Boundary
+geom_segment(aes(x = 0, y = 0, xend = 0, yend = 47), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 0, y = 47, xend = 50, yend = 47), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 50, y = 47, xend = 50, yend = 0), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 50, y = 0, xend = 0, yend = 0), colour = "#00788C", linewidth = 1.2) +
+  
+  # Key (Paint Area)
+geom_segment(aes(x = 17, y = 0.175, xend = 17, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+geom_segment(aes(x = 33, y = 0.175, xend = 33, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+geom_segment(aes(x = 17, y = 19, xend = 33, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+  
+  # Free Throw Line and Circle
+geom_curve(aes(x = 25 - 6, y = 19, xend = 25 + 6, yend = 19),
+colour = "#00788C", linewidth = 1, linetype = "dashed", curvature = 0.8) + # Outer dashed arc
+geom_curve(aes(x = 25 + 6, y = 19, xend = 25 - 6, yend = 19),
+colour = "#00788C", linewidth = 1.2, curvature = 0.8) + # Inner solid arc                     # Inner arc
+  
+theme_void() +
+theme(
+plot.title = element_text(hjust = 0.5, size = 16, face = "bold", colour = "#1D1160"),
+plot.background = element_rect(fill = "#F5DEB3", colour = NA)
+)
+
+#  In this line of code I drew the three point lines. geom_segment() is used for the straight edges in the corners, and geom_curve() is used for the main 3 point arc.  
+
+court <- ggplot() +
+  coord_fixed(xlim = c(0, 50), ylim = c(0, 47)) +
+  
+  # Outer Boundary
+geom_segment(aes(x = 0, y = 0, xend = 0, yend = 47), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 0, y = 47, xend = 50, yend = 47), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 50, y = 47, xend = 50, yend = 0), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 50, y = 0, xend = 0, yend = 0), colour = "#00788C", linewidth = 1.2) +
+  
+  # Key and Free Throw Circle
+geom_segment(aes(x = 17, y = 0.175, xend = 17, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+geom_segment(aes(x = 33, y = 0.175, xend = 33, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+geom_segment(aes(x = 17, y = 19, xend = 33, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+geom_curve(aes(x = 25 - 6, y = 19, xend = 25 + 6, yend = 19),
+colour = "#00788C", linewidth = 1, linetype = "dashed", curvature = 0.80) +
+geom_curve(aes(x = 25 + 6, y = 19, xend = 25 - 6, yend = 19),
+colour = "#00788C", linewidth = 1.2, curvature = 0.80) +
+  
+  # Three-Point Line
+geom_segment(aes(x = 3, y = 0, xend = 3, yend = 14), colour = "#00788C", linewidth = 1.1) + # Left corner
+geom_segment(aes(x = 47, y = 0, xend = 47, yend = 14), colour = "#00788C", linewidth = 1.1) + # Right corner
+geom_curve(aes(x = 3, y = 14, xend = 47, yend = 14),
+colour = "#00788C", linewidth = 1.1, curvature = -0.55) + # Arc
+  
+theme_void() +
+theme(
+plot.title = element_text(hjust = 0.5, size = 16, face = "bold", colour = "#1D1160"),
+plot.background = element_rect(fill = "#F5DEB3", colour = NA)
+)
+
+
+#   This line of code adds the features directly under the hoop. geom_segment() is used to create the backboard, geom_point() is used for the rim, geom_curve() is used for the restricted area under the hoop
+
+
+
+court <- ggplot() +
+  coord_fixed(xlim = c(0, 50), ylim = c(0, 47)) +
+  
+  # Outer Boundary
+geom_segment(aes(x = 0, y = 0, xend = 0, yend = 47), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 0, y = 47, xend = 50, yend = 47), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 50, y = 47, xend = 50, yend = 0), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 50, y = 0, xend = 0, yend = 0), colour = "#00788C", linewidth = 1.2) +
+  
+  # Key and Free Throw Circle
+geom_segment(aes(x = 17, y = 0.175, xend = 17, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+geom_segment(aes(x = 33, y = 0.175, xend = 33, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+geom_segment(aes(x = 17, y = 19, xend = 33, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+geom_curve(aes(x = 25 - 6, y = 19, xend = 25 + 6, yend = 19),
+colour = "#00788C", linewidth = 1, linetype = "dashed", curvature = 0.80) +
+geom_curve(aes(x = 25 + 6, y = 19, xend = 25 - 6, yend = 19),
+colour = "#00788C", linewidth = 1.2, curvature = 0.80) +
+  
+  # Three-Point Line
+geom_segment(aes(x = 3, y = 0, xend = 3, yend = 14), colour = "#00788C", linewidth = 1.1) + # Left corner
+geom_segment(aes(x = 47, y = 0, xend = 47, yend = 14), colour = "#00788C", linewidth = 1.1) + # Right corner
+geom_curve(aes(x = 3, y = 14, xend = 47, yend = 14),
+colour = "#00788C", linewidth = 1.1, curvature = -0.55) + # Arc
+  
+  # Backboard
+geom_segment(aes(x = 25 - 3, y = 4, xend = 25 + 3, yend = 4),
+colour = "black", linewidth = 1.5) +
+  
+  # Rim
+geom_point(aes(x = 25, y = 4.5), colour = "orange", size = 8) +
+geom_point(aes(x = 25, y = 4.5), colour = "#F5DEB3", size = 5.5) +
+  
+  # Restricted Area
+geom_curve(aes(x = 25 - 4, y = 4.5, xend = 25 + 4, yend = 4.5),
+colour = "#1D1160", linewidth = 1.2, curvature = -1) +
+  
+theme_void() +
+theme(
+plot.title = element_text(hjust = 0.5, size = 16, face = "bold", colour = "#1D1160"),
+plot.background = element_rect(fill = "#F5DEB3", colour = NA)
+)
+
+#   The last visual added was the half-court circle. geom_curve() is used to draw a larger arc and an inner smaller arc. theme_void() and element_void() is used to set the background color.
+
+court <- ggplot() +
+  coord_fixed(xlim = c(0, 50), ylim = c(0, 47)) +
+  
+  # Outer Boundary
+geom_segment(aes(x = 0, y = 0, xend = 0, yend = 47), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 0, y = 47, xend = 50, yend = 47), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 50, y = 47, xend = 50, yend = 0), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 50, y = 0, xend = 0, yend = 0), colour = "#00788C", linewidth = 1.2) +
+  
+  # Key and Free Throw Circle
+geom_segment(aes(x = 17, y = 0.175, xend = 17, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+geom_segment(aes(x = 33, y = 0.175, xend = 33, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+geom_segment(aes(x = 17, y = 19, xend = 33, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+geom_curve(aes(x = 25 - 6, y = 19, xend = 25 + 6, yend = 19),
+colour = "#00788C", linewidth = 1, linetype = "dashed", curvature = 0.80) +
+geom_curve(aes(x = 25 + 6, y = 19, xend = 25 - 6, yend = 19),
+colour = "#00788C", linewidth = 1.2, curvature = 0.80) +
+  
+  # Three-Point Line
+geom_segment(aes(x = 3, y = 0, xend = 3, yend = 14), colour = "#00788C", linewidth = 1.1) + # Left corner
+geom_segment(aes(x = 47, y = 0, xend = 47, yend = 14), colour = "#00788C", linewidth = 1.1) + # Right corner
+geom_curve(aes(x = 3, y = 14, xend = 47, yend = 14),
+colour = "#00788C", linewidth = 1.1, curvature = -0.55) + # Arc
+  
+  # Backboard
+geom_segment(aes(x = 25 - 3, y = 4, xend = 25 + 3, yend = 4),
+colour = "black", linewidth = 1.5) +
+  
+  # Rim
+geom_point(aes(x = 25, y = 4.5), colour = "orange", size = 8) +
+geom_point(aes(x = 25, y = 4.5), colour = "#F5DEB3", size = 5.5) +
+  
+  # Restricted Area
+geom_curve(aes(x = 25 - 4, y = 4.5, xend = 25 + 4, yend = 4.5),
+colour = "#1D1160", linewidth = 1.2, curvature = -1) +
+
+  #Final Touches  
+theme_void() +
+theme(
+plot.title = element_text(hjust = 0.5, size = 18, face = "bold", colour = "#1D1160"),
+plot.background = element_rect(fill = "#F5DEB3", colour = NA)
+)
+
+#   In this code, I combine the data from the court, and the data from my make dataset. I use a blue dot to represent a made shot, an alpha of 0.4 so the data isn't as sloppy. I used facet wrap to combine all the seasons.
+
+court20_25_Make<-court+
+  geom_point(data=hornets_shots_20_25_Make,
+           aes(x=coordinate_x_raw,y=coordinate_y_raw),
+           color="#1D1160",
+           alpha=0.4,
+           size=1.2)
+facet_wrap(~season)
+  labs(title="Charlotte Hornets - Shots Made (2020-2025)")+
+  theme_void()+
+  theme(
+    plot.title = element_text(hjust = 0.5, size = 18, face = "bold", colour = "#1D1160"),
+    plot.background = element_rect(fill = "#F5DEB3", colour = NA)
+  )
+  
+#   I started by creating the dataset to include only misses before making my missgraph of missed shots. I used a smaller alpha for the misses since there was a larger amount of shots missed than made; this helped differentiate the more popular shot locations from others.
+  
+hornets_2020_25_Miss<-hornets_2020_25%>%
+  filter(coordinate_x_raw >-50,coordinate_y_raw >-1)%>%
+  filter(coordinate_y_raw <=47)%>%
+  filter(scoring_play==FALSE)
+  
+
+court20_25_Miss<-court+
+  geom_point(data = hornets_2020_25_Miss,
+             aes(x=coordinate_x_raw,y=coordinate_y_raw),
+             color="#1D1160",
+             alpha=0.05,
+             size=1.2)
+facet_wrap(~season)
+labs(title="Charlotte Hornets - Shots Made (2020-2025")+
+  theme_void()+
+  theme(
+    plot.title = element_text(hjust=.5,size=18,face="bold",colour = "#1D1160"),
+    plot.background = element_rect(fill = "#F5DEB3", colour = NA)
+  )
+
+#In this code I filtered only data for the 2025 season, I shifted the data to make sure it fit the dimensions of my graph. Then I filtered the data even further to only include the made shots
+
+hornets_2025<-hornets_2020_25%>%
+  filter(season==2025)%>%
+  filter(coordinate_x_raw>-50,coordinate_y_raw>-1)%>%
+  filter(coordinate_y_raw<=47)
+
+hornets_2025_Make<-hornets_2025%>%
+  filter(scoring_play==TRUE)
+
+#I then combined my court data with a geom_point representation of the made shots in 2025. I used the same template for my combination of data as I did for 2020-2025.
+
+court_2025_Make<-court+
+  geom_point(data=hornets_2025_Make,
+             aes(x=coordinate_x_raw,y=coordinate_y_raw),
+             color="#1D1160",
+             alpha=0.4,
+             size=1.2)+
+
+  theme_void()+
+  theme(
+    plot.title = element_text(hjust=.5,size=18,face="bold",colour = "#1D1160"),
+     plot.subtitle = element_text(hjust=.5,size=10,face="bold",colour = "#1D1160"),
+    plot.background = element_rect(fill = "#F5DEB3", colour = NA)
+  )
+
+
+#Here I created a dataset that only included the missed shots of 2025. I then used the same template as my prior examples to combine court with the graphed dataset of missed shots. I used a smaller alpha for the missed shots, but not as small as the missed shots from 2020-2025 becuase there was less data than 2020-2025.
+
+hornets_2025_Miss<-hornets_2025%>%
+  filter(scoring_play==FALSE)
+
+court_2025_Miss<-court+
+  geom_point(data=hornets_2025_Miss,
+             aes(x=coordinate_x_raw,y=coordinate_y_raw),
+             color="#1D1160",
+             alpha=0.1,
+             size=1.2)+
+
+  theme_void()+
+  theme(
+    plot.title = element_text(hjust=.5,size=18,face="bold",colour = "#1D1160"),
+     plot.subtitle = element_text(hjust=.5,size=10,face="bold",colour = "#1D1160"),
+    plot.background = element_rect(fill = "#F5DEB3", colour = NA)
+  )
+
+#Here I used the patchwork package to put the 2 graphs from 2020-2025 side by side. I used the plot_annotation() command to give the title and subtitle explaining the years and what the data represents.
+
+combined_plot20_25 <- (court20_25_Make + court20_25_Miss)+
+  plot_annotation(
+    title = "Charlotte Hornets Shot Analysis (2020-2025)",
+    subtitle = "Makes (Left) vs. Misses (Right)",
+    theme = theme(
+      plot.title = element_text(hjust = 0.5, size = 20, face = "bold", colour = "#1D1160"),
+      plot.subtitle = element_text(hjust = 0.5, size = 14, colour = "#1D1160")
+    )
+  )
+
+#I did the same thing from the prior step to represent my data for the 2025 season. In both I use a smaller size for the subtitle so you can clearly tell it is not a part of the title.
+
+combined_plot2025<-(court_2025_Make+court_2025_Miss)+
+  plot_annotation(
+    title = "Charlotte Hornets Shot Analysis (2025)",
+    subtitle = "Make (Left) vs. Miss (Right)",
+    theme = theme(
+       plot.title = element_text(hjust = 0.5, size = 20, face = "bold", colour = "#1D1160"),
+      plot.subtitle = element_text(hjust = 0.5, size = 14, colour = "#1D1160")
+    )
+  )
+
+#   This line of code is used to turn the time in the clock_display_value column into 60 second data. This allowed me to filter my data into shots taken with 10 seconds or less left in each quarter.
+
+hornets_2025$total_sec <- sapply(strsplit(as.character(hornets_2025$clock_display_value), ":"), 
+  function(x) {
+    x <- as.numeric(x)
+    x[1] * 60 + x[2]
+  }
+)
+
+#I used a very similar template for graphing this data onto the court as I did with my original graphs. The only difference was in the beginning of my code, I filtered out the seconds column to be less than or equal to 10. I followed that with the same code I used for the rest of my graphs.
+
+hornets_crunch_time <- hornets_2025[hornets_2025$total_sec <= 10, ]
+
+hornets_late<-court+
+  geom_point(data=hornets_crunch_time,
+             aes(x=coordinate_x_raw,y=coordinate_y_raw),
+                 color="#1D1160",
+                 alpha=0.4,
+                 size=1.2)+
+               theme_void()+
+               labs(title = "Hornets - Shots Taken in Quarter",
+                    subtitle = "Last 10 Seconds (2025)")+
+               theme_void()+
+  theme(
+    plot.title = element_text(hjust=.5,size=18,face="bold",colour = "#1D1160"),
+     plot.subtitle = element_text(hjust=.5,size=10,face="bold",colour = "#1D1160"),
+    plot.background = element_rect(fill = "#F5DEB3", colour = NA)
+  )
+```

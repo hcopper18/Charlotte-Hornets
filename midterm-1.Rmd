@@ -1,0 +1,416 @@
+---
+title: "STAT 345 Midterm Project"
+font: 12pt
+date: ""
+output:
+  pdf_document: default
+  word_document: default
+  html_document: default
+---
+
+> "Our offense is like the Pythagorean Theorem. There is no answer!", _Shaquille O'Neal_
+
+## The Background
+
+Your role for the midterm project is that of data analyst intern at an NBA (professional basketball) team. Your direct supervisor (also part of the analytics team) has asked you to create a data visualization to illustrate how (or if) the team's shots have changed over time. After some initial clarifying questions, your supervisor confessed that they had seen some pretty cool shot charts at http://savvastjortjoglou.com/nba-shot-sharts.html and would like to extend the ideas a bit. 
+
+Your data for the midterm project may come from a variety of sources, including the NBA directly, as well as Basketball-Reference, HoopsHype, and others. There are several ways to access the data, but perhaps the simplest is through a package. There are a few options (each with some benefits, drawbacks, and potential headaches):
+
+- `nbastatR`
+- `hoopR`
+- `AdvancedBasketballStats`
+
+Note: if you would prefer to analyze college basketball, packages exist for that too (such as `cbbdata`). If you would prefer to look into a different sport, we can investigate that as well. Please let me know in advance if you intend to go down one of these alternate routes. 
+
+
+## The Tasks
+
+1. (30 points) Produce a graphic displaying the shot locations for a particular team over several years. Some notes:
+
+   - Colors should be chosen to reflect the team, if possible.
+   - There are likely many overlaid points -- handle this by either binning these by location, or use opacity and size.
+   - Incorporate information about whether the shot was made or not (shape, color, etc.).
+   - The graphic should be well-labeled, titled, etc.
+   - Start with a graph for a single year, then extend to several years. Up to 20 years of shot data is available. Either facet these by year or animate using the years.
+   - You'll want to figure out what the coordinates mean somehow. This might be through the documentation, but could also be determined using aspects of the data itself and the dimensions of an NBA court.
+    - Put a basketball court on the background of the image (you'll need to scale it appropriately).
+
+```{r}
+library(ggplot2)
+library(tidyr)
+library(patchwork)
+library(tidyverse)
+library(hoopR)
+nba_pbp<-hoopR::load_nba_pbp(seasons=2020:2026)
+hornets_pbp <- nba_pbp %>%
+     filter(home_team_mascot == "Hornets" | away_team_mascot == "Hornets")
+hornets_2020_25<-hornets_pbp%>%
+  mutate(season=as.numeric(season))%>%
+ filter(season>=2020,season<=2025)
+```
+
+```{r}
+#                     CODE FOR YEARS 2020-2025
+#      Link to court outline https://www.rpubs.com/nMenai21/1363086
+
+hornets_shots_20_25_Make <- hornets_2020_25 %>%
+  filter(coordinate_x_raw > -50, coordinate_y_raw > -1)%>%
+  filter(scoring_play==TRUE)
+court <- ggplot() +
+  coord_fixed(xlim = c(0, 50), ylim = c(0, 47))
+ theme_void() +
+ labs(title = "NBA Half Court Dimensions")   
+ theme(
+  plot.title = element_text(hjust = 0.5, size = 18, face = "bold")
+)
+hornets_shots_20_25_Make <- hornets_shots_20_25_Make %>%
+  mutate(
+    y_plot = coordinate_y_raw + 4,
+    x_plot = coordinate_x_raw
+  )
+court <- ggplot() +
+ coord_fixed(xlim = c(0, 50), ylim = c(0, 47)) +
+ theme_void() +
+ labs(title = "NBA Half Court Dimensions") +   
+ theme(
+  plot.title = element_text(hjust = 0.5, size = 18, face = "bold")
+ )
+court <- ggplot() +
+ coord_fixed(xlim = c(0, 50), ylim = c(0, 47)) +
+ geom_segment(aes(x = 0, y = 0, xend = 0, yend = 47), colour = "#00788C", linewidth = 1.2) +
+ geom_segment(aes(x = 0, y = 47, xend = 50, yend = 47), colour = "#00788C", linewidth = 1.2) +
+ geom_segment(aes(x = 50, y = 47, xend = 50, yend = 0), colour = "#00788C", linewidth = 1.2) +
+ geom_segment(aes(x = 50, y = 0, xend = 0, yend = 0), colour = "#00788C", linewidth = 1.2) +
+ theme_void() +
+theme(
+plot.title = element_text(hjust = 0.5, size = 16, face = "bold", colour = "#1D1160"),
+plot.background = element_rect(fill = "#F5DEB3", colour = NA)
+)
+
+court
+court <- ggplot() +
+ coord_fixed(xlim = c(0, 50), ylim = c(0, 47)) +
+ geom_segment(aes(x = 0, y = 0, xend = 0, yend = 47), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 0, y = 47, xend = 50, yend = 47), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 50, y = 47, xend = 50, yend = 0), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 50, y = 0, xend = 0, yend = 0), colour = "#00788C", linewidth = 1.2) +
+ geom_segment(aes(x = 17, y = 0.175, xend = 17, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+ geom_segment(aes(x = 33, y = 0.175, xend = 33, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+ geom_segment(aes(x = 17, y = 19, xend = 33, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+ theme_void() +
+theme(
+plot.title = element_text(hjust = 0.5, size = 16, face = "bold", colour = "#1D1160"),
+plot.background = element_rect(fill = "#F5DEB3", colour = NA)
+)
+
+court
+court <- ggplot() +
+ coord_fixed(xlim = c(0, 50), ylim = c(0, 47)) +
+ geom_segment(aes(x = 0, y = 0, xend = 0, yend = 47), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 0, y = 47, xend = 50, yend = 47), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 50, y = 47, xend = 50, yend = 0), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 50, y = 0, xend = 0, yend = 0), colour = "#00788C", linewidth = 1.2) +
+ geom_segment(aes(x = 17, y = 0.175, xend = 17, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+geom_segment(aes(x = 33, y = 0.175, xend = 33, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+geom_segment(aes(x = 17, y = 19, xend = 33, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+ geom_curve(aes(x = 25 - 6, y = 19, xend = 25 + 6, yend = 19),
+colour = "#00788C", linewidth = 1, linetype = "dashed", curvature = 0.8) +
+ geom_curve(aes(x = 25 + 6, y = 19, xend = 25 - 6, yend = 19),
+colour = "#00788C", linewidth = 1.2, curvature = 0.8) +
+ theme_void() +
+theme(
+plot.title = element_text(hjust = 0.5, size = 16, face = "bold", colour = "#1D1160"),
+plot.background = element_rect(fill = "#F5DEB3", colour = NA)
+)
+court <- ggplot() +
+ coord_fixed(xlim = c(0, 50), ylim = c(0, 47)) +
+ geom_segment(aes(x = 0, y = 0, xend = 0, yend = 47), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 0, y = 47, xend = 50, yend = 47), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 50, y = 47, xend = 50, yend = 0), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 50, y = 0, xend = 0, yend = 0), colour = "#00788C", linewidth = 1.2) +
+ geom_segment(aes(x = 17, y = 0.175, xend = 17, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+geom_segment(aes(x = 33, y = 0.175, xend = 33, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+geom_segment(aes(x = 17, y = 19, xend = 33, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+geom_curve(aes(x = 25 - 6, y = 19, xend = 25 + 6, yend = 19),
+colour = "#00788C", linewidth = 1, linetype = "dashed", curvature = 0.80) +
+geom_curve(aes(x = 25 + 6, y = 19, xend = 25 - 6, yend = 19),
+colour = "#00788C", linewidth = 1.2, curvature = 0.80) +
+ geom_segment(aes(x = 3, y = 0, xend = 3, yend = 14), colour = "#00788C", linewidth = 1.1) +
+ geom_segment(aes(x = 47, y = 0, xend = 47, yend = 14), colour = "#00788C", linewidth = 1.1) +
+ geom_curve(aes(x = 3, y = 14, xend = 47, yend = 14),
+colour = "#00788C", linewidth = 1.1, curvature = -0.55) +
+ theme_void() +
+theme(
+plot.title = element_text(hjust = 0.5, size = 16, face = "bold", colour = "#1D1160"),
+plot.background = element_rect(fill = "#F5DEB3", colour = NA)
+)
+court
+court <- ggplot() +
+ coord_fixed(xlim = c(0, 50), ylim = c(0, 47)) +
+ geom_segment(aes(x = 0, y = 0, xend = 0, yend = 47), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 0, y = 47, xend = 50, yend = 47), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 50, y = 47, xend = 50, yend = 0), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 50, y = 0, xend = 0, yend = 0), colour = "#00788C", linewidth = 1.2) +
+ geom_segment(aes(x = 17, y = 0.175, xend = 17, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+geom_segment(aes(x = 33, y = 0.175, xend = 33, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+geom_segment(aes(x = 17, y = 19, xend = 33, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+geom_curve(aes(x = 25 - 6, y = 19, xend = 25 + 6, yend = 19),
+colour = "#00788C", linewidth = 1, linetype = "dashed", curvature = 0.80) +
+geom_curve(aes(x = 25 + 6, y = 19, xend = 25 - 6, yend = 19),
+colour = "#00788C", linewidth = 1.2, curvature = 0.80) +
+ geom_segment(aes(x = 3, y = 0, xend = 3, yend = 14), colour = "#00788C", linewidth = 1.1) +
+ geom_segment(aes(x = 47, y = 0, xend = 47, yend = 14), colour = "#00788C", linewidth = 1.1) +
+ geom_curve(aes(x = 3, y = 14, xend = 47, yend = 14),
+colour = "#00788C", linewidth = 1.1, curvature = -0.55) +
+ geom_segment(aes(x = 25 - 3, y = 4, xend = 25 + 3, yend = 4),
+colour = "black", linewidth = 1.5) +
+ geom_point(aes(x = 25, y = 4.5), colour = "orange", size = 8) +
+geom_point(aes(x = 25, y = 4.5), colour = "#F5DEB3", size = 5.5) +
+ geom_curve(aes(x = 25 - 4, y = 4.5, xend = 25 + 4, yend = 4.5),
+colour = "#1D1160", linewidth = 1.2, curvature = -1) +
+ theme_void() +
+theme(
+plot.title = element_text(hjust = 0.5, size = 16, face = "bold", colour = "#1D1160"),
+plot.background = element_rect(fill = "#F5DEB3", colour = NA)
+)
+
+court
+court <- ggplot() +
+ coord_fixed(xlim = c(0, 50), ylim = c(0, 47)) +
+ geom_segment(aes(x = 0, y = 0, xend = 0, yend = 47), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 0, y = 47, xend = 50, yend = 47), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 50, y = 47, xend = 50, yend = 0), colour = "#00788C", linewidth = 1.2) +
+geom_segment(aes(x = 50, y = 0, xend = 0, yend = 0), colour = "#00788C", linewidth = 1.2) +
+ geom_segment(aes(x = 17, y = 0.175, xend = 17, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+geom_segment(aes(x = 33, y = 0.175, xend = 33, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+geom_segment(aes(x = 17, y = 19, xend = 33, yend = 19), colour = "#1D1160", linewidth = 1.1) +
+geom_curve(aes(x = 25 - 6, y = 19, xend = 25 + 6, yend = 19),
+colour = "#00788C", linewidth = 1, linetype = "dashed", curvature = 0.80) +
+geom_curve(aes(x = 25 + 6, y = 19, xend = 25 - 6, yend = 19),
+colour = "#00788C", linewidth = 1.2, curvature = 0.80) +
+ geom_segment(aes(x = 3, y = 0, xend = 3, yend = 14), colour = "#00788C", linewidth = 1.1) +
+ geom_segment(aes(x = 47, y = 0, xend = 47, yend = 14), colour = "#00788C", linewidth = 1.1) +
+ geom_curve(aes(x = 3, y = 14, xend = 47, yend = 14),
+colour = "#00788C", linewidth = 1.1, curvature = -0.55) +
+ geom_segment(aes(x = 25 - 3, y = 4, xend = 25 + 3, yend = 4),
+colour = "black", linewidth = 1.5) +
+ geom_point(aes(x = 25, y = 4.5), colour = "orange", size = 8) +
+geom_point(aes(x = 25, y = 4.5), colour = "#F5DEB3", size = 5.5) +
+ geom_curve(aes(x = 25 - 4, y = 4.5, xend = 25 + 4, yend = 4.5),
+colour = "#1D1160", linewidth = 1.2, curvature = -1) +
+  theme_void() +
+theme(
+plot.title = element_text(hjust = 0.5, size = 18, face = "bold", colour = "#1D1160"),
+plot.background = element_rect(fill = "#F5DEB3", colour = NA)
+)
+
+court20_25_Make<-court+
+  geom_point(data=hornets_shots_20_25_Make,
+           aes(x=coordinate_x_raw,y=coordinate_y_raw),
+           color="#1D1160",
+           alpha=0.4,
+           size=1.2)
+facet_wrap(~season)
+  labs(title="Charlotte Hornets - Shots Made (2020-2025)")+
+  theme_void()+
+  theme(
+    plot.title = element_text(hjust = 0.5, size = 18, face = "bold", colour = "#1D1160"),
+    plot.background = element_rect(fill = "#F5DEB3", colour = NA)
+  )
+  
+hornets_2020_25_Miss<-hornets_2020_25%>%
+  filter(coordinate_x_raw >-50,coordinate_y_raw >-1)%>%
+  filter(coordinate_y_raw <=47)%>%
+  filter(scoring_play==FALSE)
+  
+
+court20_25_Miss<-court+
+  geom_point(data = hornets_2020_25_Miss,
+             aes(x=coordinate_x_raw,y=coordinate_y_raw),
+             color="#1D1160",
+             alpha=0.05,
+             size=1.2)
+facet_wrap(~season)
+labs(title="Charlotte Hornets - Shots Made (2020-2025")+
+  theme_void()+
+  theme(
+    plot.title = element_text(hjust=.5,size=18,face="bold",colour = "#1D1160"),
+    plot.background = element_rect(fill = "#F5DEB3", colour = NA)
+  )
+                
+
+
+
+```
+
+```{r}
+#                   CODE FOR DATA ONLY IN 2025 + GRAPHS
+
+hornets_2025<-hornets_2020_25%>%
+  filter(season==2025)%>%
+  filter(coordinate_x_raw>-50,coordinate_y_raw>-1)%>%
+  filter(coordinate_y_raw<=47)
+
+hornets_2025_Make<-hornets_2025%>%
+  filter(scoring_play==TRUE)
+
+court_2025_Make<-court+
+  geom_point(data=hornets_2025_Make,
+             aes(x=coordinate_x_raw,y=coordinate_y_raw),
+             color="#1D1160",
+             alpha=0.4,
+             size=1.2)+
+
+  theme_void()+
+  theme(
+    plot.title = element_text(hjust=.5,size=18,face="bold",colour = "#1D1160"),
+     plot.subtitle = element_text(hjust=.5,size=10,face="bold",colour = "#1D1160"),
+    plot.background = element_rect(fill = "#F5DEB3", colour = NA)
+  )
+
+hornets_2025_Miss<-hornets_2025%>%
+  filter(scoring_play==FALSE)
+
+court_2025_Miss<-court+
+  geom_point(data=hornets_2025_Miss,
+             aes(x=coordinate_x_raw,y=coordinate_y_raw),
+             color="#1D1160",
+             alpha=0.1,
+             size=1.2)+
+
+  theme_void()+
+  theme(
+    plot.title = element_text(hjust=.5,size=18,face="bold",colour = "#1D1160"),
+     plot.subtitle = element_text(hjust=.5,size=10,face="bold",colour = "#1D1160"),
+    plot.background = element_rect(fill = "#F5DEB3", colour = NA)
+  )
+
+
+combined_plot20_25 <- (court20_25_Make + court20_25_Miss)+
+  plot_annotation(
+    title = "Charlotte Hornets Shot Analysis (2020-2025)",
+    subtitle = "Makes (Left) vs. Misses (Right)",
+    theme = theme(
+      plot.title = element_text(hjust = 0.5, size = 20, face = "bold", colour = "#1D1160"),
+      plot.subtitle = element_text(hjust = 0.5, size = 14, colour = "#1D1160")
+    )
+  )
+
+combined_plot2025<-(court_2025_Make+court_2025_Miss)+
+  plot_annotation(
+    title = "Charlotte Hornets Shot Analysis (2025)",
+    subtitle = "Make (Left) vs. Miss (Right)",
+    theme = theme(
+       plot.title = element_text(hjust = 0.5, size = 20, face = "bold", colour = "#1D1160"),
+      plot.subtitle = element_text(hjust = 0.5, size = 14, colour = "#1D1160")
+    )
+  )
+      
+combined_plot2025
+combined_plot20_25
+  
+```
+   
+2. (30 points) Summarize the graphic/series of graphics into a digestible, bullet-point brief report for front-office staff. Some notes:
+
+   - The main body of the report should be very brief -- just the graphic(s) and the bullet-pointed list of findings, which should be short and clear.
+
+```{r}
+#                    BULLET POINTS ON FINDINGS
+
+#       -Most three pointers shot/made close to line
+
+#       -Most two pointers shot/made close to basket
+
+#       -Proportion of mid range shots missed higher than made
+
+#       -Where most shots are made, most shots are missed
+
+#       -Shots taken unrealistically far from basket
+
+```
+   - Include a more detailed explanation of these bullet points, for further reading by those interested. This section should follow the bullet-point section, but should be organized similarly for reference.
+   
+```{r}
+#                       EXPLANATION OF BULLETS
+
+#       -The majority of three point shots are taken as close to the line         as possible, as the individual gets further towards half court,          the likelihood of a shot being taken/made goes down.
+
+#       -The majority of two point shots are taken in the paint, showing         that players have a higher likelihood of taking/making shots as          they get closer to the rim. A potential reason for a high amount         of misses this close, could be correlated with stronger defense          in the paint.
+
+#       -Very few shots are shown from the mid range (outside of the             paint, inside of the three point line); while this is true, there         is a far higher number of shots taken that miss than there are           that go in. This is expressed by the darker/larger amount of             points around the mid range under missed shots compared to made.
+
+#       -For the majority of the time, high volume shots are found in the         same location where shots are often missed. This can be seen by          the darker plots on the make graph resembling the darker plots on         the miss graph. This is because players are more likely to shoot         from these locations, so with a higher number of shots taken,            there will be higher numbers of makes and misses. 
+
+#       -There are some shots taken unrealistically far from the basket.         These are shots that go beyond regular three point range, and can         be seen closer to half court than the three point line. These            shots are typically taken towards ends of quarters, possessions,         or games. These can be seen as desperation shots and are not             likely to go in; this is why there are far more displayed missed         shots from this range than there are made.
+```
+   - Your report to the front-office shouldn't include any code.
+   - This report should be generated using RMarkdown. However, the choice of output type (Word, PDF, or HTML) is up to you (you could even make slides if you want to). 
+   
+3. (30 points) Write and document clean, efficient, reproducible code. Some notes:
+
+   - This code will be viewed by your direct supervisor.
+   - The code file should include your code to gather, join, and clean the data; the code to generate the graphic(s) presented; and your commentary on the results (so, a single .rmd file, or an .rmd file that sources an .r file).
+   - Your code should be clean, organized, and reproducible. Remove unnecessary/scratch/exploratory code.
+   - Your code should be well commented. In particular, any decisions or judgement calls made in the analysis process should be explained/justified. Sections of code should be identified even if not functionalized (including purpose, data/argument inputs, analysis outputs).
+   
+
+   
+4. (10 points) Above and Beyond. Choose either option below. You are welcome to explore both, but only one is required. 
+
+  - Option 1: Explore the data a bit, and create a graphic that uses (or incorporates) different information than what was used above. Some notes:
+    - Create an additional graphic that incorporates at least one additional variable not previously used (this should add to the graphic in part 1). The additional data should be drawn from a different dataset (function call) than the original graphic used. These two (or more) datasets may need to be joined appropriately.
+    - You can either add more information to the plot above, or create a different plot. 
+     - Formatting, labelling, etc. are all important here too.
+    - Adding marginal densities or other "bells and whistles" might offer additional insight.
+    - This graphic should be included at the end of the report (after the more detailed explanations). 
+     - You should include a brief description of the graphic (highlighting the different/additional information used).
+  - Option 2: If the NBA were to incorporate a 4-point shot, where would you draw a 4-point arc? Some notes:
+    - You likely should base your decision at least partly on proportion of shots made from a given range. You might consider an expected value calculation here.
+    - Your arc can be shaped as you see fit; simple arcs are sufficient for this exploration.
+    - Provide an example of a consequence (positive or negative) if a 4-point shot was incorporated. (e.g., "my_favorite_player's season point total would increase by x%")
+    - You do not need to create a plot representing your arc, though you are welcome to do so!
+
+
+```{r}
+#         I will be showing the shot selection in the last 10 seconds of each quarter for the 2025 season.
+
+hornets_2025$total_sec <- sapply(strsplit(as.character(hornets_2025$clock_display_value), ":"), 
+  function(x) {
+    x <- as.numeric(x)
+    x[1] * 60 + x[2]
+  }
+)
+hornets_crunch_time <- hornets_2025[hornets_2025$total_sec <= 10, ]
+
+hornets_late<-court+
+  geom_point(data=hornets_crunch_time,
+             aes(x=coordinate_x_raw,y=coordinate_y_raw),
+                 color="#1D1160",
+                 alpha=0.4,
+                 size=1.2)+
+               theme_void()+
+               labs(title = "Hornets - Shots Taken in Quarter",
+                    subtitle = "Last 10 Seconds (2025)")+
+               theme_void()+
+  theme(
+    plot.title = element_text(hjust=.5,size=18,face="bold",colour = "#1D1160"),
+     plot.subtitle = element_text(hjust=.5,size=10,face="bold",colour = "#1D1160"),
+    plot.background = element_rect(fill = "#F5DEB3", colour = NA)
+  )
+
+print(hornets_late)     
+
+#       From this data, I found the majority of the shots taken were similar to the shots taken the rest of the game. The only discrepancy I found was a much higher proportion of shots taken deep behind the three-point line. On the other graphs, there was still visual data that far out, but no dark plots. This graph shows that with 10 seconds or less per quarter players typically took similar shots, but there were also a higher amount of low probability shots taken.
+```
+  
+## The Deliverables
+
+1. Upload your report and code file(s) to GitHub by 5:00pm on Friday, April 3.
+2. Submit (on Canvas) your report, code, and link to your GitHub repository by 5:00pm on Friday, April 3.
+  
+  
+  
+  
+
+

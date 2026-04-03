@@ -1,0 +1,78 @@
+---
+title: "Front Desk Data"
+output:
+  word_document: default
+  html_document: default
+date: "2026-04-02"
+---
+
+```{r}
+knitr::opts_chunk$set(echo = TRUE)
+
+#2. (30 points) Summarize the graphic/series of graphics into a digestible, 
+#bullet-point brief report for front-office staff. Some notes:
+
+ #               BULLET POINTS ON FINDINGS
+
+#       -Most three pointers shot/made close to line
+
+ #      -Most two pointers shot/made close to basket
+
+  #     -Proportion of mid range shots missed higher than made
+
+#       -Where most shots are made, most shots are missed
+
+#       -Shots taken unrealistically far from basket
+
+
+#                       EXPLANATION OF BULLETS
+
+#      -The majority of three point shots are taken as close to the line 
+        
+#        as possible, as the individual gets further towards  half court,        
+#       the likelihood of a shot being taken/made goes down.
+        
+
+#       -The majority of two point shots are taken in the paint, showing    
+#       that players have a higher likelihood of taking/making shots as          
+#        they get closer to the rim. A potential reason for a high amount        
+#        of misses this close, could be correlated with stronger defense          
+#        in the paint.
+
+        
+#       -Very few shots are shown from the mid range (outside of the            
+#       paint, inside of the three point line); while this is true, there        
+#       is a far higher number of shots taken that miss than there are          
+#       that go in. This is expressed by the darker/larger amount of            
+#       points around the mid range under missed shots compared to made.
+
+       
+#       -For the majority of the time, high volume shots are found in the       
+#       same location where shots are often missed. This can be seen by        
+#       the darker plots on the make graph resembling the darker plots on      
+#       the miss graph. This is because players are more likely to shoot        
+#       from these locations, so with a higher number of shots taken,          
+#       there will be higher numbers of makes and misses. 
+
+       
+#       -There are some shots taken unrealistically far from the basket.        
+#       These are shots that go beyond regular three point range, and can        
+#       be seen closer to half court than the three point line. These           
+#       shots are typically taken towards ends of quarters, possessions,         
+#       or games. These can be seen as desperation shots and are not            
+#       likely to go in; this is why there are far more displayed missed        
+#       shots from this range than there are made.   
+    
+```
+![](C:/Users/hayde/Downloads/Graph_2020_25.png)
+![](C:/Users/hayde/Downloads/Graph_2025.png)
+
+
+
+
+
+
+
+
+
+
